@@ -31,9 +31,12 @@ export default function PageHeader({ title = 'Chitra Shukla' }: { title?: string
 
   return (
     <>
+      {/* Spacer so fixed header doesn't overlap page content */}
+      <div className="h-[57px]" aria-hidden="true" />
+
       <motion.header
         style={{ y }}
-        className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-outline-variant/30"
+        className="fixed top-0 left-0 w-full z-40 bg-background/80 backdrop-blur-xl border-b border-outline-variant/30"
       >
         <div className="flex items-center justify-between px-6 py-4 max-w-[1280px] mx-auto">
           <Link href="/" className="text-on-surface flex items-center">
