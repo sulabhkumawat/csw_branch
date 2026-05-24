@@ -45,7 +45,7 @@ export default function Navigation() {
       <motion.nav
         style={{ y, opacity }}
         className={`fixed top-0 left-0 w-full z-40 flex justify-between items-center px-6 md:px-16 py-6 transition-colors duration-300 ${
-          scrolled ? 'luxury-blur bg-matte-black/10' : 'bg-transparent'
+          scrolled ? 'bg-matte-black/30 backdrop-blur-2xl' : 'bg-transparent'
         }`}
       >
         <Link
