@@ -14,6 +14,7 @@ export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const lastScrollY = useRef(0)
+  const scrolledUpPx = useRef(0)
   const y = useMotionValue(-24)
   const opacity = useMotionValue(0)
 
@@ -29,10 +30,14 @@ export default function Navigation() {
     const onScroll = () => {
       const current = window.scrollY
       setScrolled(current > 40)
-      if (current > lastScrollY.current && current > 80) {
-        y.set(-100)
+      if (current > lastScrollY.current) {
+        // scrolling down — hide immediately, reset upward counter
+        scrolledUpPx.current = 0
+        if (current > 80) y.set(-100)
       } else {
-        y.set(0)
+        // scrolling up — only show after 80px of upward scroll
+        scrolledUpPx.current += lastScrollY.current - current
+        if (scrolledUpPx.current > 80) y.set(0)
       }
       lastScrollY.current = current
     }
