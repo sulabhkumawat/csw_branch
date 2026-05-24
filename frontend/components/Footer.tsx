@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import BackToTop from './BackToTop'
 
 export default function Footer() {
   return (
@@ -45,9 +46,7 @@ export default function Footer() {
             <a href="#" className="font-label-caps text-[9px] text-ivory-white/40 hover:text-champagne-gold transition-colors tracking-widest">YOUTUBE</a>
             <a href="#" className="font-label-caps text-[9px] text-ivory-white/40 hover:text-champagne-gold transition-colors tracking-widest">IMDB</a>
           </div>
-          <p className="font-label-caps text-[9px] text-ivory-white/30 tracking-widest uppercase">
-            Designed for Excellence
-          </p>
+          <BackToTop />
         </div>
       </div>
     </footer>

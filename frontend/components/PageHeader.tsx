@@ -1,7 +1,7 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useMotionValue } from 'framer-motion'
 
 const navLinks = [
   { label: 'Cinema', href: '/cinema' },
@@ -10,13 +10,31 @@ const navLinks = [
   { label: 'Connect', href: '/connect' },
 ]
 
-/** Sticky header for interior pages */
 export default function PageHeader({ title = 'Chitra Shukla' }: { title?: string }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const lastScrollY = useRef(0)
+  const y = useMotionValue(0)
+
+  useEffect(() => {
+    const onScroll = () => {
+      const current = window.scrollY
+      if (current > lastScrollY.current && current > 80) {
+        y.set(-100)
+      } else {
+        y.set(0)
+      }
+      lastScrollY.current = current
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [y])
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-outline-variant/30">
+      <motion.header
+        style={{ y }}
+        className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-outline-variant/30"
+      >
         <div className="flex items-center justify-between px-6 py-4 max-w-[1280px] mx-auto">
           <Link href="/" className="text-on-surface flex items-center">
             <span className="material-symbols-outlined">arrow_back</span>
@@ -32,7 +50,7 @@ export default function PageHeader({ title = 'Chitra Shukla' }: { title?: string
             <span className="material-symbols-outlined">menu</span>
           </button>
         </div>
-      </header>
+      </motion.header>
 
       <AnimatePresence>
         {menuOpen && (

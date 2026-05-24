@@ -1,7 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion'
 
 const navLinks = [
   { label: 'Cinema', href: '/cinema' },
@@ -13,18 +13,39 @@ const navLinks = [
 export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const lastScrollY = useRef(0)
+  const y = useMotionValue(-24)
+  const opacity = useMotionValue(0)
 
+  // Fade in on page load
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    const yAnim = animate(y, 0, { duration: 0.4, ease: 'easeOut' })
+    const opAnim = animate(opacity, 1, { duration: 0.4, ease: 'easeOut' })
+    return () => { yAnim.stop(); opAnim.stop() }
+  }, [])
+
+  // Instant hide/show on scroll — bypasses React render cycle
+  useEffect(() => {
+    const onScroll = () => {
+      const current = window.scrollY
+      setScrolled(current > 40)
+      if (current > lastScrollY.current && current > 80) {
+        y.set(-100)
+      } else {
+        y.set(0)
+      }
+      lastScrollY.current = current
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [y])
 
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 w-full z-40 flex justify-between items-center px-6 md:px-16 py-6 transition-all duration-500 ${
-          scrolled ? 'luxury-blur bg-background/40 border-b border-outline-variant/10' : 'bg-transparent'
+      <motion.nav
+        style={{ y, opacity }}
+        className={`fixed top-0 left-0 w-full z-40 flex justify-between items-center px-6 md:px-16 py-6 transition-colors duration-300 ${
+          scrolled ? 'luxury-blur bg-matte-black/10' : 'bg-transparent'
         }`}
       >
         <Link
@@ -53,9 +74,8 @@ export default function Navigation() {
         >
           <span className="material-symbols-outlined text-3xl">menu</span>
         </button>
-      </nav>
+      </motion.nav>
 
-      {/* Mobile overlay menu */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
