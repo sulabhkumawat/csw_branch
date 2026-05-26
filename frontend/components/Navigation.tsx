@@ -15,6 +15,7 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false)
   const lastScrollY = useRef(0)
   const scrolledUpPx = useRef(0)
+  const isHidden = useRef(false)
   const y = useMotionValue(-24)
   const opacity = useMotionValue(0)
 
@@ -25,25 +26,33 @@ export default function Navigation() {
     return () => { yAnim.stop(); opAnim.stop() }
   }, [])
 
-  // Instant hide/show on scroll — bypasses React render cycle
+  // Smooth fade hide/show on scroll — bypasses React render cycle
   useEffect(() => {
     const onScroll = () => {
       const current = window.scrollY
       setScrolled(current > 40)
       if (current > lastScrollY.current) {
-        // scrolling down — hide immediately, reset upward counter
+        // scrolling down — smooth fade out, reset upward counter
         scrolledUpPx.current = 0
-        if (current > 80) y.set(-100)
+        if (current > 80 && !isHidden.current) {
+          isHidden.current = true
+          animate(y, -100, { duration: 0.35, ease: 'easeIn' })
+          animate(opacity, 0, { duration: 0.25, ease: 'easeIn' })
+        }
       } else {
         // scrolling up — only show after 80px of upward scroll
         scrolledUpPx.current += lastScrollY.current - current
-        if (scrolledUpPx.current > 80) y.set(0)
+        if (scrolledUpPx.current > 80 && isHidden.current) {
+          isHidden.current = false
+          animate(y, 0, { duration: 0.4, ease: 'easeOut' })
+          animate(opacity, 1, { duration: 0.35, ease: 'easeOut' })
+        }
       }
       lastScrollY.current = current
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [y])
+  }, [y, opacity])
 
   return (
     <>
