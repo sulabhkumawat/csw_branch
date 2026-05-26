@@ -3,6 +3,8 @@ import Link from 'next/link'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import FadeIn, { StaggerContainer, StaggerItem } from '@/components/FadeIn'
+import HeroHeadline from '@/components/HeroHeadline'
+import HeroBackground from '@/components/HeroBackground'
 import { client, urlFor } from '@/lib/sanity'
 
 export const revalidate = 60
@@ -78,31 +80,9 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section className="relative h-screen w-full flex flex-col justify-center items-center overflow-hidden bg-matte-black">
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-matte-black/90 z-10" />
-          <Image
-            src={heroBg}
-            alt="Chitra Shukla cinematic portrait"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
+        <HeroBackground src={heroBg} alt="Chitra Shukla cinematic portrait" />
         <div className="relative z-10 text-center px-4">
-          <FadeIn delay={0.2}>
-            <h1 className="font-display-xl text-ivory-white mb-6 drop-shadow-2xl text-5xl md:text-[72px] leading-tight md:leading-[84px] tracking-[-0.02em]">
-              {heroEyebrow.split('. ').map((part: string, i: number, arr: string[]) => (
-                <span key={i}>
-                  {i === arr.length - 1 ? <span className="italic text-champagne-gold">{part}</span> : `${part}. `}
-                </span>
-              ))}
-            </h1>
-          </FadeIn>
-          <FadeIn delay={0.5}>
-            <p className="font-label-caps text-ivory-white/80 tracking-[0.4em] text-[12px]">
-              AN ODYSSEY OF ARTISTRY
-            </p>
-          </FadeIn>
+          <HeroHeadline eyebrow={heroEyebrow} />
         </div>
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-4 text-ivory-white/60">
           <p className="font-label-caps text-[10px] tracking-[0.2em]">SCROLL TO DISCOVER</p>
